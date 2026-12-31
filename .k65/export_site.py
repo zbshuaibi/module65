@@ -17,6 +17,8 @@ assets = {}
 
 
 def asset(name):
+    if Path(name).suffix.lower() not in {'.png', '.jpg', '.jpeg', '.webp'}:
+        raise SystemExit(f'仅允许导出预览图片: {name}')
     source = root / name
     if name not in tracked or not source.is_file() or source.resolve() != source:
         raise SystemExit(f'检查未跟踪、缺失或链接文件: {name}')
@@ -25,20 +27,10 @@ def asset(name):
     return target
 
 
-skipped = set()
 for item in catalog:
+    if 'files' in item or 'viewer' in item:
+        raise SystemExit('请先运行 python3 .k65/index.py 刷新版本库')
     item['imgs'] = [asset(name) for name in item['imgs']]
-    if item['viewer']:
-        item['viewer'] = asset(item['viewer'])
-    files = []
-    for entry in item['files']:
-        name = entry['path']
-        if name.lower().endswith('.zip'):
-            skipped.add(name)
-            continue
-        entry['path'] = asset(name)
-        files.append(entry)
-    item['files'] = files
 
 dest.mkdir(parents=True, exist_ok=False)
 for name, source in assets.items():
@@ -47,4 +39,4 @@ for name, source in assets.items():
     shutil.copyfile(source, target)
 data = json.dumps(catalog, ensure_ascii=False).replace('<', r'\u003c')
 (dest / 'index.html').write_text(prefix + 'const catalog=' + data + body[end:])
-print(f'{dest}: {len(catalog)} 个版本，{len(assets)} 个资源，跳过 {len(skipped)} 个ZIP')
+print(f'{dest}: {len(catalog)} 个版本，{len(assets)} 张预览图')

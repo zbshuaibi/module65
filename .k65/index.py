@@ -37,14 +37,12 @@ for folder in sorted(Path('.').glob('K65_*'),key=natural,reverse=True):
  rank='Hero Preview Palm Assembly View_0 SymUnder Together Overhead Mounted Under Side Exploded Joint Inside Pair Angle Frame'.split()
  imgs.sort(key=lambda p:rank.index(p.stem) if p.stem in rank else 100)
  imgs=[p for p in [Path('.k65/previews/'+k+'-'+i+'.jpg') for i in ['Top','Hero','Back']] if p.exists()]+imgs
- files=[]
+ drawings={}
  for p in paths:
-  if p in imgs:continue
-  a=p.suffix.lower()
-  t='试切' if 'Test' in str(p) else '图纸' if a=='.dxf' else '模型' if a in ['.step','.glb','.stl','.stp','.html'] else '资料'
-  files.append(dict(path=str(p),size=p.stat().st_size,type=t,sig=signature(p) if a=='.dxf' and p.parent.name=='DXF' else None))
- viewer=next((str(folder/(i+'.html')) for i in [k,'K65','Palm','Studio','render','Guide'] if (folder/(i+'.html')).exists()),'')
- out.append(dict(id=k,group=g,num=num,title=title,note=note,files=files,imgs=list(map(str,imgs)),viewer=viewer))
+  if p.suffix.lower()=='.dxf' and p.parent.name=='DXF':
+   sig=signature(p)
+   if sig:drawings[p.name.split('_')[0]]=sig
+ out.append(dict(id=k,group=g,num=num,title=title,note=note,drawings=drawings,imgs=list(map(str,imgs))))
 out.sort(key=lambda v:(v['group'],-int(re.search(r'\d+',v['num'])[0]) if v['num']!='Study' else 0))
 print(len(out),[(o['id'],len(o['imgs'])) for o in out])
 Path('index.html').write_text(Path('.k65/page.html').read_text().replace('/*CATALOG*/',json.dumps(out,ensure_ascii=False).replace('<','\\u003c')))
