@@ -1,0 +1,90 @@
+import sys,pathlib,math,json
+root=pathlib.Path(__file__).resolve().parent
+sys.path.insert(0,str(root.parent/'K65_P5'))
+from mesh import glb
+import palm as p
+from palm import cq,wp,yz,deck,along,circle,box,slot,common
+H=yz(-39,-.5);U=yz(39,-.5);F=yz(6,-17)
+a=-.03345
+def rot(uv,ang):
+ y,z=uv[0]-H[0],uv[1]-H[1]
+ return H[0]+y*math.cos(ang)-z*math.sin(ang),H[1]+z*math.cos(ang)+y*math.sin(ang)
+def angle(u):return math.atan2(u[1]-F[1],u[0]-F[0])
+L=math.dist(F,U)
+items=[]
+def add(name,q,t=4):
+ assert q.isValid(),name
+ items.append((name,q,t,[0]*3))
+def sheet(w,h=[],t=4):return cq.Solid.extrudeLinear(w,h,(0,0,t))
+def shaft(x,pt,r,l):return cq.Solid.makeCylinder(r,l,(x,*pt),(1,0,0))
+def slab(u,v,w,h):return p.poly([yz(u+i*w/2,v+j*h/2) for i,j in [(-1,-1),(1,-1),(1,1),(-1,1)]])
+def rounded(points,r):
+ w=p.poly(points)
+ return w.fillet2D(r,w.Vertices())
+fork=p.trace((43,12),[(43,19,48,20,54,20),(98,20,118,34,154,34),(171,34),(178,31),(178,28),(181.85,28),(181.85,16),(178,16),(178,-16),(181.85,-16),(181.85,-28),(178,-28),(178,-31),(171,-34),(154,-34),(118,-34,98,-20,54,-20),(48,-20,43,-19,43,-12)])
+window=rounded([(78,6),(156,24),(160,23),(160,-23),(156,-24),(78,-6)],4)
+part=sheet(fork,[window]+[circle(55,u,3.4) for u in [-14.5,14.5]]+[circle(169,u,7) for u in [-22,22]])
+part=part.cut(sheet(box(173,0,14,3.5))).cut(sheet(box(169,0,2.7,6.7))).clean()
+def key(g):
+ return sheet(box(47,0,18,10+2*g)).fuse(sheet(circle(56,0,18+2*g))).clean()
+part=part.cut(key(.18)).clean()
+core=p.sym([(0,13),(14,13,18,20,31,20),(39,20,42.8,18,42.8,12),(42.8,-12),(42.8,-18,39,-20,31,-20),(18,-20,14,-13,0,-13)])
+bridge=sheet(core,[slot(0,0,41,8)]+[circle(x,u,3.4) for x in [-30,30] for u in [-14.5,14.5]]).fuse(key(0),key(0).mirror('YZ')).clean()
+assert len(bridge.Solids())==len(part.Solids())==1
+print('key gap',bridge.distance(part),'overlap',common(bridge,part))
+for u in [-14.5,14.5]:
+ def sink(x):return cq.Solid.makeCone(1.7,3.1,1.4,(x,u,2.6))
+ part=part.cut(sink(55))
+ for x in [-30,30]:bridge=bridge.cut(sink(x))
+add('Bridge',deck(bridge,-12))
+for sg in [1,-1]:
+ def mount(n,q):add(('R' if sg==1 else 'L')+n,q if sg==1 else q.mirror('YZ'))
+ mount('Fork',deck(part,-12))
+ mount('Lock',deck(shaft(166,(0,0),1.5,16).fuse(shaft(182,(0,0),2.9,2)),-10))
+ mount('Trap',deck(along(sheet(wp().polygon(6,6.35).val(),[circle(0,0,3.05)],2.4),167.8),-10))
+ for i,u in enumerate([-14.5,14.5]):
+  keeper=sheet(slot(42.5,u,35,10),[circle(x,u,3.4) for x in [30,55]])
+  mount('Keeper'+str(i),deck(keeper,-16))
+  for x in [30,55]:
+   bolt=p.cyl(1.5,-20.1,10.5).fuse(cq.Solid.makeCone(1.5,3,1.5,(0,0,-9.6))).cut(p.hexagon(2,-9.15,1.2))
+   nut=p.hexagon(5.5,-18.4,2.4).cut(p.cyl(1.54,-19,4))
+   for n,q in [('Bolt',bolt),('Nut',nut)]:mount(n+str(i)+'_'+str(x),deck(q.translate((x,u,0)),0))
+outline=p.sym([(0,38),(28,38,31,52,65,52),(153,52),(166.53,52,177.5,41.53,177.5,28),(177.5,-28),(177.5,-41.53,166.53,-52,153,-52),(65,-52),(31,-52,28,-38,0,-38)])
+holes=[circle(sign*x,y,8) for sign in (1,-1) for x,y in p.positions()+[(168.4,0)]]
+plate=deck(sheet(outline,holes,8),-4.5)
+for pt in [H,U]:
+ for x in [156,-182]:plate=plate.cut(shaft(x,pt,1.6,26))
+assert len(plate.Solids())==1
+add('Deck',plate,8)
+rail=sheet(p.rail,p.windows).fuse(sheet(slab(-39,-3,13,15)),sheet(slab(39,-4,13,17))).clean()
+for v in [circle(*H,3.2),circle(*F,3.2),slot((U[0]+rot(U,a)[0])/2,(U[1]+rot(U,a)[1])/2,6.12,3.3,97.65)]:
+ rail=rail.cut(sheet(v))
+def rod(r,start,end):return cq.Solid.makeCylinder(r,end-start,(0,0,start))
+def ring(z):
+ return cq.Solid.makeCylinder(3.1,4,(-2,0,z),(1,0,0)).cut(cq.Solid.makeCylinder(1.6,4,(-2,0,z),(1,0,0)))
+def tube(r,b,h,bore=1.6):return rod(r,b,h).cut(rod(bore,b-1,h+1))
+body=rod(4.15,5,22).cut(rod(1.6,11,23))
+ram=rod(1.5,14,L-2.5)
+for v in (0,a/2,a):
+ delta=math.dist(F,rot(U,v))-L
+ print('ram clearance',body.distance(ram.translate((0,0,delta))), 'visible',L-4.5+delta-25)
+def orient(q):return q.rotate((0,0,0),(1,0,0),math.degrees(angle(U))-90).translate((189,*F))
+for sg in [1,-1]:
+ def put(k,q,t=4):add(('R' if sg==1 else 'L')+k,q if sg==1 else q.mirror('YZ'),t)
+ put('Rail',along(rail,178))
+ put('Pivot',shaft(156,H,1.5,26));put('FrontCap',shaft(182,H,3,1.4))
+ put('RearPin',shaft(157,U,1.5,34));put('RearCap',shaft(191,U,2.9,1.5))
+ put('Lower',shaft(178,F,1.5,13));put('FootCap',shaft(191,F,2.9,1.5))
+ put('Sleeve',p.parts[5][1])
+ for name,q in [('Eye',ring(0)),('RearEye',ring(L)),('Body',body),('Neck',rod(1.9,2.5,5)),('Ram',ram),('Seat',rod(4.45,5,6.3).cut(rod(4.15,4,7))),('RearSeat',tube(2.45,L-4.5,L-2.5,1.5)),('Band',tube(4.45,20.3,22,4.15)),('Guide',tube(3.65,22,24.3)),('Seal',tube(2.4,24.3,25))]:
+  put(name,orient(q),2 if name=='Band' else 4)
+print(H,U,F,L,math.dist(F,rot(U,a)),flush=True)
+(root/'data.json').write_text(json.dumps([H,U,F,L,a,yz(52,3.5)]))
+(root/'Palm.glb').write_bytes(glb(items))
+asm=cq.Assembly(name='P10')
+for n,q,t,_ in items:asm.add(q,name=n,color=cq.Color(.87,.018,.05,.65 if t==8 else 1) if t!=4 else cq.Color(.25,.29,.34) if n=="Bridge" or n[1:] in ("Body","Seal","RearSeat") else cq.Color(.7,.73,.75))
+asm.save(str(root/'Palm.step'))
+print('step',cq.importers.importStep(str(root/'Palm.step')).val().isValid())
+for v in [0,a/2,a]:
+ q=plate.rotate((0,*H),(1,*H),math.degrees(v))
+ print(v,rot(yz(52,3.5),v),q.distance(items[0][1]),common(q,along(rail,178)),q.distance(items[1][1]),min(q.distance(o) for n,o,*_ in items if n.startswith("RBolt")),common(shaft(157,rot(U,v),1.5,34),along(rail,178)))

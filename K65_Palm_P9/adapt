@@ -1,0 +1,32 @@
+from pathlib import Path
+for f in Path('.').glob('*.py'):
+ s=f.read_text().replace('P8','P9')
+ if f.name=='palm.py':
+  s=s.replace('nut=circle(168.4,0,8)','nut=[circle(168.4,u,8) for u in (-10,10)]').replace('+[nut]+','+nut+')
+  i=s.index('(178,1.75)');j=s.index('(-999',i) if False else s.index('(178,-16)',i)
+  s=s[:i]+'''*[(x,u+y) for u in (10,-10) for x,y in [(178,1.75),(169.9,1.75),(169.9,2.9),(166.9,2.9),(166.9,1.75),(163,1.75),(163,-1.75),(166.9,-1.75),(166.9,-2.9),(169.9,-2.9),(169.9,-1.75),(178,-1.75)]],
+''' +s[j:]
+  s=s.replace('circle(*yz(0,-10),3.4)]','circle(*yz(u,-10),3.4) for u in (-10,10)]')
+  i=s.index('def head(');j=s.index('front=head',i)
+  s=s[:i]+'''# GB834 envelope with straight knurl. Axial coordinate zero at bearing face.
+teeth=[((5.5 if i%2==0 else 5.24)*math.cos(math.pi*i/52),(5.5 if i%2==0 else 5.24)*math.sin(math.pi*i/52)) for i in range(104)]
+rim=cq.Workplane('YZ',origin=(4.32,0,0)).polyline(teeth).close().extrude(2.56).val()
+core=cq.Workplane('XY').moveTo(0,0).lineTo(0,3).lineTo(1.2,3).lineTo(1.2,2.6).lineTo(3.25,2.6).threePointArc((3.92175,2.87825),(4.2,3.55)).lineTo(4.2,5.19).lineTo(6.88,5.19).lineTo(7,5.07).lineTo(7,0).close().revolve(360,(0,0),(1,0)).val()
+cap=core.fuse(rim).Solids()[0]
+def thumb(length):
+ return cap.fuse(cq.Solid.makeCylinder(1.5,length,(0,0,0),(-1,0,0))).Solids()[0] if length else cap
+def head(gap,y,z):
+ return thumb(gap).translate((177.25+gap,y,z))
+''' +s[j:]
+  i=s.index('neighbors=')
+  s=s[:i]+'''sq=cq.Workplane('YZ',origin=(-2.4,0,0)).rect(5.5,5.5).extrude(2.4).val().cut(cq.Solid.makeCylinder(1.51,3,(-2.6,0,0),(1,0,0))).Solids()[0]
+screw16=thumb(16)
+for sig,tag in [(-1,'L'),(1,'R')]:
+ for u,loc in [(-10,'Front'),(10,'Back')]:
+    parts.append(('Hand_M3x16_'+tag+loc,hand(deck(screw16.translate((182,u,0)),-10),sig),0,(sig*69,0,-14)))
+    parts.append(('Square_M3_'+tag+loc,hand(deck(sq.translate((169.9,u,0)),-10),sig),0,(0,-3,23)))
+    print('ground & pad',parts[-2][1].BoundingBox().zmin,parts[-2][1].distance(parts[0 if sig>0 else 6][1]),flush=True)
+''' +s[i:]
+ if f.name=='check.py':
+  s=s.replace('    bolt=deck','    for u in (-10,10):\n        bolt=deck').replace('(i*165,0,-10)','(i*165,u,-10)').replace('    assert all(not common(bolt,q) for n,q,*_ in plateparts)\n    for x','        assert all(not common(bolt,q) for n,q,*_ in plateparts)\n    for x')
+ f.write_text(s)

@@ -1,0 +1,12 @@
+front clearance A_Right 11 184.92788070517273
+front clearance A_Right 12 5.438033071532257
+front clearance A_Left 11 5.438033071532244
+front clearance A_Left 12 184.92788070517275
+underlip at rest >= 0.481329625888133
+elevated swept plane lower bound 0.3363810502733805
+drop minimum slot clearance 0.3299999952651378
+slide minimum slot clearance 0.3299999952651368
+straight pull blocked; seated engagement across X 3.25
+M2.5 end and M3 panel shank paths verified
+Pads: 2 x 22 perforations. Each has 96 x 48 mm of unbroken contact area.
+Central foot stand-off 0.2499999

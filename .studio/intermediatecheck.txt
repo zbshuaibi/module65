@@ -1,0 +1,6 @@
+Grid16 holes per pad 30 pitch 16.0 web 8.0 border 5.099999999999994 clearance to fixing/tool holes 8.76305461424021
+Grid19 holes per pad 25 pitch 19.05 web 11.049999999999997 border 5.099999999999994 clearance to fixing/tool holes 11.576005721290548
+Grid12 holes per pad 56 pitch 12.0 web 4.0 border 5.099999999999994 clearance to fixing/tool holes 6.317821063276355
+All 3: through D3.5, flat seat D8 depth 2.6 face up
+Recess of top metal face 0.4
+Fastener ground clearance 4.072052916335227

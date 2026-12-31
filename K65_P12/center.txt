@@ -1,0 +1,27 @@
+# local deck coordinates, y rearward, t normal to deck
+def face(q,y):return q.rotate((0,0,0),(1,0,0),90).translate((0,y+2,0))
+def axis(x,z,y1,y2,r):return cq.Solid.makeCylinder(r,y2-y1,(x,y1,z),(0,1,0))
+def place(q):return deck(q,0)
+def bar(x,z,X,Z,w):
+ return sheet(slot((x+X)/2,(z+Z)/2,math.hypot(X-x,Z-z)+w,w,math.degrees(math.atan2(Z-z,X-x))))
+def trans(q):return q.rotate((0,0,0),(1,1,1),120).translate((5.5,0,-18))
+for sg in [1,-1]:
+ def emit(n,q,t=4):add(('R' if sg>0 else 'L')+'C'+n,place(q if sg>0 else q.mirror('YZ')),t)
+ support=face(sheet(rounded([(1,-12),(42,-12),(42,-15),(39,-17),(15,-17),(9,-21.5),(1,-21.5)],1.4),[circle(5.5,-18,2.2),circle(37,-13.6,2.2),slot(23,-14.5,15,1.9)]),-5.8)
+ emit('Bracket',support)
+ for x in [11,31]:
+  emit('Tab'+str(x),sheet(box(x,-5.8,6,4)).translate((0,0,-12)))
+ rocker=bar(37,-13.6,50.65,-7.5,6).fuse(bar(37,-18,50.65,-7.5,5),bar(37,-18,37,-13.6,5.5),sheet(p.poly([(37,-18),(37,-13.6),(50.65,-7.5)]))).clean()
+ rocker=face(rocker,6.5)
+ for z in [-13.6,-18]:rocker=rocker.cut(axis(37,z,4,9,1.1))
+ emit('Rocker',rocker,2)
+ for x,z,lo,hi,tag in [(5.5,-18,-7.8,2,'Foot'),(37,-13.6,-7.8,8.5,'Pivot'),(37,-18,-2,8.5,'End')]:
+  emit(tag,axis(x,z,lo,hi,1).fuse(axis(x,z,lo-1,lo,1.8),axis(x,z,hi,hi+1,1.8)))
+ for n,q in elements:emit(n,trans(q),2 if n=='Band' else 4)
+for i in [0,.5,1]:
+ v=a*i
+ # rounded lever nose tracks underside; tangent offset 3
+ target=-.5-7/math.cos(v)+(39+6.5)*math.tan(v)
+ theta=math.asin((target+13.6)/math.hypot(13.65,6.1))-math.atan2(6.1,13.65)
+ length=math.hypot(31.5+4.4*math.sin(theta),4.4*(1-math.cos(theta)))
+ print('motion',i,theta,length,flush=True)

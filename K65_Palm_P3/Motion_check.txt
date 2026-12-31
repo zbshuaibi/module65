@@ -1,0 +1,20 @@
+front clearance A_Right 11 179.2207329945948
+front clearance A_Right 12 5.642797231079531
+front clearance A_Left 11 5.642797231079515
+front clearance A_Left 12 179.22073299459484
+underlip at rest >= 0.481329625888133
+elevated swept plane lower bound 0.3363810502733805
+drop minimum slot clearance 0.3299999952651378
+slide minimum slot clearance 0.3299999952651368
+straight pull blocked; seated engagement across X 3.25
+M2.5 end and M3 panel shank paths verified
+Unbroken pad area each side >= 96 x 48 mm.
+Central foot stand-off 0.24999989999999997
+Both bridge halves: minimum gap 0.3999999999999968
+Pull apart by 0.39 without keel, overlap mm3 0.0
+Pull apart by 0.41 without keel, overlap mm3 0.6563609411566063
+Pull apart by 1 without keel, overlap mm3 70.35692959769193
+Keel tab pair insertion checked using the full tab depth.
+Both sets of 14 vents open directly through.
+Minimum edge ligament at bridge fixing holes 3.0926094820347747
+Minimum vent to bridge gap 2.6577493246843877

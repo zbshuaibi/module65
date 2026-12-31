@@ -1,0 +1,59 @@
+from pathlib import Path
+import base64
+r=Path(__file__).resolve().parent
+s=(r.parent/'K65_Palm_P4/viewer.template').read_text()
+js=s[s.index('<script>'):s.index('let link=')]
+js=js.replace('__BINARY__',base64.b64encode((r/'Palm.glb').read_bytes()).decode()).replace('out vec3 N;',"""uniform vec2 pivot,shift,axis;
+uniform float turn,stretch;
+out vec3 N;""").replace('gl_Position=','''mat2 Q=mat2(cos(turn),sin(turn),-sin(turn),cos(turn));
+vec2 rel=p.yz-pivot;
+p.yz=pivot+Q*(rel+axis*dot(rel,axis)*stretch)+shift;
+n.yz=Q*n.yz;
+gl_Position=''').replace('return {vao,box','return {name:m.name,vao,box')
+html="""<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>P6 · 独立悬挂手托</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4f0;color:#252628;font:15px system-ui}header,nav,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{padding:17px 4%;border-bottom:1px solid #ddd}b{font-size:21px}i{color:#c12037;margin-right:18px}button{color:inherit;background:#fff;border:1px solid #dedcd7;padding:9px 14px;border-radius:8px;font:inherit;cursor:pointer;touch-action:none;user-select:none}button.on{background:#24262b;color:white}canvas{width:100%;height:55vh;display:block;touch-action:none;cursor:grab;background:radial-gradient(#fff,#efede9)}article{max-width:1000px;margin:auto;padding:12px 3%}section{background:white;padding:17px;border-radius:12px;flex:1;min-width:280px}section button,#auto.on{background:#b71536;color:white}input{width:100%;accent-color:#b71536;margin:15px 0}small,footer{font-size:13px;color:#60646a}output{font:600 18px monospace}footer{margin:12px 0}#error{color:red}@media(max-width:720px){canvas{height:37vh}button{font-size:13px;padding:7px 9px}section{padding:10px}}</style>
+<header><b><i>K65 / P6</i>独立悬挂手托</b><nav id="views"></nav></header><div id="error"></div><canvas id="scene"></canvas><article><div class="line" id="panels"></div><footer><nav><button id="auto">自动按压</button><button id="reset">复位</button><button id="slow">慢动作</button></nav>拖动旋转 · 滚轮缩放 · 滑块可停在任意位置</footer><small>运动示意　/　红色为螺旋弹簧。行程按铰点几何计算，回弹速度为演示设定，未标定实际弹力和阻尼。</small></article>"""
+js+='const [H,upper,F,L,A,T]='+ (r/'data.json').read_text()+';'
+js+="""
+let yaw=.57,pitch=.52,zoom=1,mode=0,auto=false,slow=false,tm=0,prev=0;
+const sides=['L','R'],q=[0,0],target=[0,0],vel=[0,0];
+const rot=(p,a)=>[H[0]+(p[0]-H[0])*Math.cos(a)-(p[1]-H[1])*Math.sin(a),H[1]+(p[0]-H[0])*Math.sin(a)+(p[1]-H[1])*Math.cos(a)];
+const ang=p=>Math.atan2(p[1]-F[1],p[0]-F[0]),axis=[(upper[0]-F[0])/L,(upper[1]-F[1])/L],point=d=>F.map((v,i)=>v+d*axis[i]);
+function draw(){
+"""+s[s.index(' let d=Math.min(2,devicePixelRatio)'):s.index(' let [dy,dz]=offset(amount),xs=')]+"""
+const m=q.map((v,i)=>{let t=rot(upper,A*v),len=Math.hypot(t[0]-F[0],t[1]-F[1]);$('v'+i).textContent=(T[1]-rot(T,A*v)[1]).toFixed(2)+' mm';$('d'+i).textContent='避震器压缩 '+Math.max(0,L-len).toFixed(2)+' mm';$('s'+i).value=v*1000;return {a:A*v,b:ang(t)-ang(upper),delta:len-L}});
+let center=mode===1||mode===2?[mode===1?189:-189,-143,18]:[0,-100,16],k=zoom*Math.min(w/(mode===1||mode===2?144:445),h/(mode===1||mode===2?60:225));
+uni('scale',[2*k/w,2*k/h,.001]);uni('center',[dot(center,R),dot(center,U),0]);
+gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+for(let o of objects.slice().sort((a,b)=>a.mat-b.mat)){
+ let n=o.name.slice(1),j=o.name[0]=='R'?1:0,z=m[j],pivot=H,turn=0,shift=[0,0],stretch=0;
+ if(mode===1&&!j&&o.name!='Base'||mode===2&&j)continue;
+ if(['Pad','RearPin','RearCap'].includes(n))turn=z.a;
+ if(['Eye','Body','Neck','Seat','Ram','RearSeat','RearEye','Coil'].includes(n)){pivot=F;turn=z.b;
+ if(['Ram','RearSeat','RearEye'].includes(n))shift=[Math.cos(ang(upper)+turn)*z.delta,Math.sin(ang(upper)+turn)*z.delta];
+ if(n==='Coil'){stretch=z.delta/23;let t=ang(upper)+turn;shift=[-7*stretch*Math.cos(t),-7*stretch*Math.sin(t)]}}
+ for(let [name,val] of Object.entries({pivot,shift,axis}))gl.uniform2fv(un(name),val);
+ gl.uniform1f(un('turn'),turn);gl.uniform1f(un('stretch'),stretch);
+ gl.bindVertexArray(o.vao);gl.uniform1i(un('red'),n==='Coil'?2:['Seat','RearSeat','Lug','Eye','RearEye'].includes(n)?5:o.mat);uni('offset',[0,0,0]);
+"""+s[s.index(' if(o.mat===1)'):s.index('function update()')]+"""
+function stop(){auto=false;$('auto').className='';$('auto').textContent='自动按压'}
+sides.forEach((side,i)=>{
+ $('panels').insertAdjacentHTML('beforeend','<section><div class="line"><button id="p'+i+'">按住'+(i?'右':'左')+'托</button><output id="v'+i+'"></output></div><input type="range" min="0" max="1000" id="s'+i+'"><small id="d'+i+'"></small></section>');
+ let btn=$('p'+i);btn.onpointerdown=e=>{stop();btn.setPointerCapture(e.pointerId);target[i]=1};btn.onlostpointercapture=btn.onpointercancel=btn.onpointerup=()=>target[i]=0;
+ $('s'+i).oninput=e=>{stop();q[i]=target[i]=e.target.value/1000;vel[i]=0;draw()}
+});
+function view(i){mode=i;[yaw,pitch]=[[.57,.52],[Math.PI/2,0],[-Math.PI/2,0],[0,1.57]][i];zoom=1;[...$('views').children].forEach((el,j)=>el.classList.toggle('on',i===j));draw()}
+;['整体','右侧特写','左侧特写','俯视'].forEach((n,i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>view(i);$('views').append(b)});
+$('auto').onclick=()=>{if(auto){stop();target.fill(0)}else{auto=true;tm=0;$('auto').className='on';$('auto').textContent='停止演示'}};
+$('slow').onclick=()=>{$('slow').classList.toggle('on');slow=!slow};
+$('reset').onclick=()=>{stop();target.fill(0);q.fill(0);vel.fill(0);view(0)};
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){yaw-=e.movementX*.009;pitch=Math.max(-1.57,Math.min(1.57,pitch+e.movementY*.009));draw()}};
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.min(5,Math.max(.5,zoom*Math.exp(-e.deltaY*.001)));draw()};
+function step(t){let dt=Math.min(.05,(t-prev)/1000)*(slow?.3:1);prev=t;tm=(tm+dt)%5;let changed=false;
+for(let i=0;i<2;i++){if(auto)target[i]=+(tm>i*1.5&&tm<i*1.5+.75||tm>3.1&&tm<4.1);
+if(Math.abs(target[i]-q[i])+Math.abs(vel[i])<.00001)continue;
+let k=target[i]===1?23:13,x=q[i]-target[i],b=vel[i]+k*x,f=Math.exp(-k*dt);q[i]=target[i]+(x+b*dt)*f;vel[i]=(vel[i]-k*b*dt)*f;changed=true}
+if(changed)draw();requestAnimationFrame(step)}
+new ResizeObserver(draw).observe(canvas);view(0);requestAnimationFrame(step)
+</script></html>"""
+(r/'P6.html').write_text(html+js)

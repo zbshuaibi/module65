@@ -1,0 +1,18 @@
+def rounded(points,r):
+ w=p.poly(points)
+ return w.fillet2D(r,w.Vertices())
+fork=p.trace((43,12),[(43,19,48,20,54,20),(98,20,118,34,154,34),(171,34),(178,31),(178,28),(181.85,28),(181.85,16),(178,16),(178,-16),(181.85,-16),(181.85,-28),(178,-28),(178,-31),(171,-34),(154,-34),(118,-34,98,-20,54,-20),(48,-20,43,-19,43,-12)])
+window=rounded([(78,6),(156,24),(160,23),(160,-23),(156,-24),(78,-6)],4)
+part=sheet(fork,[window]+[circle(55,u,3.4) for u in [-11,11]]+[circle(169,u,7) for u in [-22,22]])
+part=part.cut(sheet(box(173,0,14,3.5))).cut(sheet(box(169,0,2.7,6.7))).clean()
+bridge=p.sym([(0,13),(24,13,35,23,54,23),(61,23,65,18,65,12),(65,-12),(65,-18,61,-23,54,-23),(35,-23,24,-13,0,-13)])
+add('Bridge',deck(sheet(bridge,[slot(0,0,61,9)]+[circle(x,u,3.4) for x in [-55,55] for u in [-11,11]]),-16))
+for sg in [1,-1]:
+ def mount(n,q):add(('R' if sg==1 else 'L')+n,q if sg==1 else q.mirror('YZ'))
+ mount('Fork',deck(part,-12))
+ mount('Lock',deck(shaft(166,(0,0),1.5,16).fuse(shaft(182,(0,0),2.9,2)),-10))
+ mount('Trap',deck(along(sheet(wp().polygon(6,6.35).val(),[circle(0,0,3.05)],2.4),167.8),-10))
+ for i,u in enumerate([-11,11]):
+  bolt=p.cyl(1.5,-19.6,11.6).fuse(p.cyl(3,-8,1.4)).cut(p.hexagon(2,-7.5,1))
+  nut=p.hexagon(5.5,-18.4,2.4).cut(p.cyl(1.54,-19,4))
+  for n,q in [('Bolt',bolt),('Nut',nut)]:mount(n+str(i),deck(q.translate((55,u,0)),0))

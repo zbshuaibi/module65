@@ -1,0 +1,159 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K65 Palm · 挂钩演示</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4f1;color:#212326;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}button{font:inherit;color:inherit;border:0;background:transparent;cursor:pointer;border-radius:7px;padding:8px 13px}button:hover{background:#e6e4e2}button.active{background:#262729;color:#fff}header{padding:0 28px;height:79px;border-bottom:1px solid #dbdad6;display:flex;align-items:center;justify-content:space-between}strong{font-size:23px;letter-spacing:-.6px}header small{color:#797876;letter-spacing:1px}header b{display:inline-block;font:italic 900 26px Arial;color:#cb173e;margin-right:14px}
+main{height:calc(100dvh - 79px);display:grid;grid-template-columns:1fr 294px}
+section{position:relative;min-width:0;background:radial-gradient(ellipse,#fff 5%,#f0efec 85%);overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+nav,.tools{position:absolute;left:22px;right:22px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}nav{top:21px}.tools{bottom:25px;justify-content:center}
+.panel{background:#ffffffde;border:1px solid #dfdedc;padding:5px;border-radius:11px;display:flex;align-items:center;box-shadow:0 4px 9px #21161604}
+aside{background:#fff;border-left:1px solid #dfdedb;padding:22px 17px;overflow:auto}h2{font-size:15px;margin:0}aside>div:first-child{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}aside button{padding:5px 8px;font-size:12px}.row{display:flex;align-items:center;border-top:1px solid #efefef;padding:1px 0;min-height:41px}.row button{display:flex;align-items:center;text-align:left;gap:9px}.row.off{opacity:.4}.row button:first-child{flex:1;font-size:14px}.row span{display:block;font-size:11px;color:#888;margin-top:3px}.row i{font:12px monospace;color:#979795}.row b{font-weight:500}.row em{width:10px;height:10px;border-radius:50%;background:#b6bdc7}.row em.r{background:#dc2449}
+p{font-size:12px;color:#706f6d;line-height:1.8;margin:15px 5px}input{accent-color:#c81740;width:min(24vw,230px)}output{display:block;min-width:42px;text-align:center;font:12px monospace}#hint{background:#fffffff0;border-radius:5px;padding:4px 8px;position:absolute;top:74px;left:25px;pointer-events:none;color:#716f6c;font-size:12px}#error{position:absolute;top:44%;left:10%;right:10%;text-align:center}
+@media(max-width:850px){header{height:59px;padding:0 14px}header strong,header b{font-size:18px}header small{font-size:10px}main{display:block;height:auto}section{height:61dvh;min-height:350px}nav,.tools{left:8px;right:8px}nav{top:9px}.tools{bottom:9px}button{font-size:12px;padding:7px}#hint{left:13px;top:59px;font-size:11px}aside{padding:12px 14px}#rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 12px}.panel{padding:3px}}
+aside{padding:21px}aside svg{display:block;width:100%;border-radius:8px;margin:12px 0}
+#demo{background:#bc173d;color:#fff;font-size:14px;padding:12px;width:100%}#phase{font-weight:600;line-height:1.55}#tip{min-height:44px}
+a{color:#bc173d;text-decoration:none}aside h3{margin-top:22px;border-top:1px solid #e5e4e1;padding-top:17px;font-size:14px}
+#gap{width:100%;margin:16px 0}#modes{display:flex;gap:4px}#modes button{padding:7px 10px}
+@media(max-width:850px){section{height:54dvh;min-height:310px}aside{max-width:500px;margin:auto}aside svg{max-height:230px}nav{justify-content:center}#hint{top:64px}}
+@media(max-width:500px){#modes button{padding:7px 6px}#modes{gap:0}#hint{top:60px}}#linkbtn{width:100%;background:#30363c;color:white;padding:11px;font-size:14px}#linkslide{width:100%;margin:6px 0 10px}#linkstage{font-weight:600;font-size:14px}#linkbox{border-bottom:1px solid #ddd;padding-bottom:15px;margin-bottom:18px}#linkbox p{margin:5px 0}#modes{flex-wrap:wrap}@media(max-width:460px){#modes button{padding:7px 3px;font-size:10px}#hint{font-size:10px}} </style><header><strong><b>K65</b>弧形手托</strong><small>PALM　/　P10 HEX</small></header>
+<main><section><canvas id="scene"></canvas><nav><div class="panel" id="modes"></div></nav><div id="hint"></div><div id="error"></div><div class="tools"><div class="panel" id="views"></div><div class="panel"><button id="reduce">−</button><button id="plus">＋</button><button id="reset">复位</button></div></div></section>
+<aside><h2>左右单锁　/　GB834</h2><p>手托每侧一颗 M3×16，居中安装，与键盘的 M3×30 同用 Ø11 mm 直纹滚花头。点击「手拧螺丝」查看双榫和六角螺母。</p><div><h2>右侧钩口</h2><small>侧视放大</small></div><svg viewBox="-48 -37 39 30" xmlns="http://www.w3.org/2000/svg" aria-label="挂钩与底座侧视放大图">
+    <rect x="-48" y="-37" width="39" height="30" fill="#eeefec"/>
+    <path d="M-50 -40 H-8 V-35 L-50 -30.8Z" fill="#b0243e" opacity=".82"/>
+    <path d="M-48 -15 H-9" stroke="#babcb8" stroke-dasharray=".55 .65" stroke-width=".08"/>
+    <path d="M-18.8358271962 -8 V-35" stroke="#a9acaa" stroke-dasharray=".5 .5" stroke-width=".09"/>
+    <path id="arm" transform="translate(0,0)" d="M-183.000,-0.000 -167.000,-0.000 -166.130,-0.040 -165.381,-0.155 -164.735,-0.332 -164.172,-0.562 -163.674,-0.835 -163.221,-1.139 -162.375,-1.800 -161.944,-2.136 -161.482,-2.461 -160.971,-2.765 -160.391,-3.038 -159.722,-3.268 -158.947,-3.445 -158.046,-3.560 -157.000,-3.600 -128.000,-3.600 -126.789,-3.560 -125.764,-3.445 -124.900,-3.268 -124.172,-3.038 -123.555,-2.765 -123.025,-2.461 -122.557,-2.136 -122.125,-1.800 -121.271,-1.139 -120.800,-0.835 -120.266,-0.562 -119.643,-0.332 -118.908,-0.155 -118.035,-0.040 -117.000,0.000 -101.000,-0.000 -100.463,-0.020 -99.976,-0.079 -99.533,-0.174 -99.133,-0.304 -98.770,-0.465 -98.442,-0.656 -98.145,-0.874 -97.875,-1.117 -97.628,-1.383 -97.401,-1.669 -96.992,-2.294 -96.250,-3.688 -95.858,-4.420 -95.414,-5.151 -94.888,-5.864 -94.585,-6.207 -94.250,-6.539 -93.880,-6.857 -93.472,-7.159 -93.021,-7.442 -92.523,-7.704 -91.976,-7.943 -91.376,-8.157 -90.718,-8.344 -90.000,-8.500 -85.872,-9.121 -81.728,-9.672 -77.550,-10.160 -73.322,-10.586 -69.028,-10.955 -64.651,-11.272 -60.173,-11.540 -55.579,-11.762 -50.852,-11.944 -45.976,-12.089 -40.932,-12.200 -35.706,-12.283 -24.637,-12.376 -12.636,-12.400 -11.603,-12.441 -11.153,-12.491 -10.745,-12.559 -10.379,-12.645 -10.052,-12.748 -9.763,-12.867 -9.511,-13.000 -9.294,-13.148 -9.110,-13.308 -8.959,-13.481 -8.839,-13.666 -8.748,-13.861 -8.685,-14.065 -8.648,-14.279 -8.636,-14.500 -8.636,-15.107 -9.286,-15.757 -18.836,-15.757 -19.159,-15.772 -19.480,-15.820 -19.794,-15.899 -20.099,-16.008 -20.391,-16.146 -20.669,-16.313 -20.929,-16.506 -21.169,-16.723 -21.387,-16.963 -21.580,-17.223 -21.746,-17.501 -21.885,-17.794 -21.994,-18.099 -22.072,-18.413 -22.120,-18.733 -22.136,-19.057 -22.136,-23.057 -22.120,-23.380 -22.072,-23.700 -21.994,-24.014 -21.885,-24.319 -21.746,-24.612 -21.580,-24.890 -21.387,-25.150 -21.169,-25.390 -20.929,-25.607 -20.669,-25.800 -20.391,-25.967 -20.099,-26.105 -19.794,-26.214 -19.480,-26.293 -19.159,-26.341 -18.836,-26.357 -18.512,-26.341 -18.192,-26.293 -17.878,-26.214 -17.573,-26.105 -17.280,-25.967 -17.002,-25.800 -16.742,-25.607 -16.502,-25.390 -16.285,-25.150 -16.092,-24.890 -15.925,-24.612 -15.787,-24.319 -15.678,-24.014 -15.599,-23.700 -15.552,-23.380 -15.536,-23.057 -15.536,-22.957 -14.936,-22.357 -9.286,-22.357 -8.636,-23.007 -8.636,-24.500 -8.648,-24.961 -8.685,-25.403 -8.748,-25.827 -8.839,-26.230 -8.959,-26.610 -9.110,-26.966 -9.294,-27.295 -9.511,-27.598 -9.763,-27.870 -10.052,-28.112 -10.379,-28.322 -10.745,-28.497 -11.153,-28.636 -11.603,-28.737 -12.097,-28.799 -12.636,-28.820 -15.000,-28.820 -24.000,-27.860 -26.881,-27.535 -29.891,-27.166 -36.250,-26.332 -42.984,-25.429 -50.000,-24.530 -53.584,-24.104 -57.203,-23.706 -60.846,-23.344 -64.500,-23.028 -68.154,-22.767 -71.797,-22.569 -75.416,-22.444 -79.000,-22.400 -79.827,-22.413 -80.621,-22.449 -82.121,-22.589 -83.522,-22.806 -84.844,-23.087 -86.107,-23.421 -87.332,-23.792 -89.750,-24.600 -90.984,-25.010 -92.262,-25.408 -93.604,-25.779 -95.031,-26.113 -96.564,-26.394 -98.223,-26.611 -100.028,-26.751 -100.992,-26.787 -102.000,-26.800 -181.385,-14.769 -187.000,-12.450 -187.797,-12.300 -188.505,-12.097 -189.126,-11.845 -189.664,-11.548 -190.123,-11.210 -190.507,-10.835 -190.819,-10.429 -191.062,-9.994 -191.242,-9.535 -191.360,-9.056 -191.422,-8.561 -191.430,-8.055 -191.388,-7.542 -191.300,-7.026 -191.169,-6.510 -191.000,-6.000 -190.336,-4.565 -190.005,-3.924 -189.666,-3.333 -189.314,-2.792 -188.943,-2.300 -188.549,-1.857 -188.125,-1.463 -187.666,-1.116 -187.166,-0.817 -186.620,-0.566 -186.022,-0.361 -185.366,-0.202 -184.648,-0.090 -183.861,-0.022ZM-156.950,-15.035 -156.304,-10.764 -168.565,-8.910 -169.211,-13.181ZM-113.445,-21.615 -112.799,-17.344 -125.059,-15.489 -125.705,-19.761ZM-139.305,-15.262 -139.350,-15.654 -139.485,-16.025 -139.702,-16.355 -139.989,-16.626 -140.331,-16.823 -140.709,-16.937 -141.103,-16.960 -141.492,-16.891 -141.855,-16.735 -142.171,-16.499 -142.425,-16.197 -142.602,-15.844 -142.693,-15.460 -142.693,-15.065 -142.602,-14.681 -142.425,-14.328 -142.171,-14.026 -141.855,-13.790 -141.492,-13.634 -141.103,-13.565 -140.709,-13.588 -140.331,-13.701 -139.989,-13.899 -139.702,-14.170 -139.485,-14.499 -139.350,-14.870ZM-61.707,-15.635 -40.423,-17.310 -40.261,-17.307 -40.103,-17.272 -39.955,-17.207 -39.822,-17.115 -39.710,-16.998 -39.623,-16.862 -39.564,-16.711 -39.535,-16.552 -39.539,-16.391 -39.573,-16.233 -39.638,-16.084 -39.731,-15.952 -39.847,-15.840 -39.983,-15.752 -40.134,-15.694 -40.293,-15.665 -61.577,-13.990 -61.739,-13.993 -61.897,-14.028 -62.045,-14.093 -62.178,-14.185 -62.290,-14.302 -62.377,-14.438 -62.436,-14.589 -62.465,-14.748 -62.461,-14.909 -62.427,-15.067 -62.362,-15.216 -62.269,-15.348 -62.153,-15.460 -62.017,-15.548 -61.866,-15.606ZM-36.306,-19.049 -65.565,-16.746 -65.727,-16.749 -65.885,-16.784 -66.033,-16.849 -66.166,-16.941 -66.278,-17.058 -66.365,-17.194 -66.424,-17.345 -66.452,-17.504 -66.449,-17.666 -66.414,-17.824 -66.350,-17.972 -66.257,-18.104 -66.141,-18.216 -66.004,-18.304 -65.854,-18.363 -65.694,-18.391 -36.435,-20.694 -36.273,-20.691 -36.115,-20.656 -35.967,-20.591 -35.834,-20.499 -35.722,-20.382 -35.635,-20.246 -35.576,-20.095 -35.548,-19.936 -35.551,-19.774 -35.586,-19.616 -35.650,-19.468 -35.743,-19.336 -35.859,-19.224 -35.996,-19.136 -36.146,-19.077ZM-61.208,-21.814 -40.921,-23.411 -40.759,-23.408 -40.601,-23.373 -40.453,-23.308 -40.321,-23.216 -40.208,-23.099 -40.121,-22.963 -40.062,-22.812 -40.034,-22.653 -40.037,-22.491 -40.072,-22.333 -40.137,-22.185 -40.229,-22.053 -40.346,-21.940 -40.482,-21.853 -40.632,-21.794 -40.792,-21.766 -61.079,-20.169 -61.241,-20.172 -61.399,-20.207 -61.547,-20.272 -61.679,-20.364 -61.792,-20.481 -61.879,-20.617 -61.938,-20.768 -61.966,-20.927 -61.963,-21.089 -61.928,-21.247 -61.863,-21.395 -61.771,-21.527 -61.654,-21.640 -61.518,-21.727 -61.368,-21.786Z" fill-rule="evenodd" fill="#a2afbb" stroke="#415260" stroke-linejoin="round" stroke-width=".17"/>
+    <circle cx="-18.8358271962" cy="-23.0565568952" r="3" fill="#c61b42" stroke="#8c0f27" stroke-width=".15"/>
+
+    <path d="M-19.4858271962 -23.0565568952h1.3M-18.8358271962 -23.7065568952v1.3" stroke="#6b3f40" stroke-width=".11"/>
+    </svg>
+<div id="phase"></div><p id="tip"></p><input type="range" min="0" max="1000" value="1000" id="gap" aria-label="挂钩安装行程">
+<button id="demo">播放安装过程</button><p>红色圆形表示 Ø6 底座，挂钩跨过底座与颈部，Ø11 大头在外侧限位。3D 显示螺丝外露部分。</p><h3>结构尺寸</h3>
+<p>单侧 9 × 5 个 Ø8 孔 · 孔距 13.2 mm<br>每侧另有 1 个装配孔<br>平底沉孔深 2.6 mm · 螺丝低于托面 0.4 mm<br>前低后高，17.4 至 32.9 mm<br>8 mm 亚克力 · 4 mm 铝合金</p>
+<p>拖动旋转，滚轮缩放。按住 Shift 平移。<br><a href="Palm.step">手托 STEP ↗</a>　<a href="K65_with_Palm.step">组合 STEP ↗</a></p></aside></main>
+<script>const $=x=>document.getElementById(x),canvas=$('scene'),gl=canvas.getContext('webgl2',{antialias:true,alpha:true});
+if(!gl){$('error').textContent='当前浏览器未启用 WebGL 2，可直接查看同目录的 PNG 或使用 CAD 软件打开 STEP。';throw Error('WebGL2 unavailable')}
+const buf=Uint8Array.from(atob('__BINARY__'),v=>v.charCodeAt(0)).buffer,l=new DataView(buf).getUint32(12,true),g=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,l)));
+function read(i){let a=g.accessors[i],v=g.bufferViews[a.bufferView];return new (a.type=='SCALAR'?Uint32Array:Float32Array)(buf,28+l+v.byteOffset,v.byteLength/4)}
+let prog=gl.createProgram();
+function shader(t,s){let h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(prog,h)}
+shader(gl.VERTEX_SHADER,`#version 300 es
+layout(location=0) in vec3 pos;
+layout(location=1) in vec3 normal;
+uniform vec3 R,U,C,offset,scale,center;
+out vec3 N;
+void main(){vec3 p=vec3(pos.x,-pos.z,pos.y)*1000.+offset; vec3 n=vec3(normal.x,-normal.z,normal.y);
+gl_Position=vec4((vec3(dot(p,R),dot(p,U),-dot(p,C))-center)*scale,1.);
+N=vec3(dot(n,R),dot(n,U),dot(n,C));}`);
+shader(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;
+in vec3 N;
+uniform int red;
+out vec4 outColor;
+void main(){
+vec3 n=normalize(N);float f=abs(n.z);
+float k=dot(n,normalize(vec3(-.43,.8,.86)));
+vec3 r=reflect(vec3(0.,0.,-1.),n);
+float b=.5+.5*sin(5.*r.y+3.*r.x);
+float strip=smoothstep(.8,.98,abs(r.x*.76-r.y*.6));
+if(red==6){float l=.24+.46*f+.26*k+.17*b+.28*strip+.09*sin(12.*r.y);outColor=vec4(vec3(.98,.99,1.)*l,1.);}
+else if(red==5){outColor=vec4(vec3(.39,.43,.49)*(.55+.38*f+.17*k),1.);}
+else if(red==2){outColor=vec4(.55+.3*f,.06,.17,1.);}
+else if(red==3){outColor=vec4(vec3(.39,.44,.49)*(.42+.58*f),1.);}
+else if(red==4){outColor=vec4(vec3(.72,.76,.81)*(.49+.51*f),1.);}
+else if(red==1){
+ vec3 c=mix(vec3(.38,.002,.037),vec3(.99,.054,.19),clamp(f*.74+.23*k+.14,0.,1.));
+ c+=vec3(.12,.08,.085)*b*b+.28*strip;
+ outColor=vec4(c,.86-.32*f);
+}else{
+ vec3 c=vec3(.64,.665,.69)+.29*k+.08*b+.23*strip-.34*(1.-f);
+ outColor=vec4(c,1.);
+}}`);
+gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
+const un=n=>gl.getUniformLocation(prog,n),uni=(n,v)=>gl.uniform3fv(un(n),v),dot=(v,w)=>v.reduce((s,x,i)=>s+x*w[i],0);
+let objects=g.meshes.map((m,i)=>{
+ let p=m.primitives[0],v=read(p.attributes.POSITION),n=read(p.attributes.NORMAL),f=read(p.indices);
+ let vao=gl.createVertexArray();gl.bindVertexArray(vao);
+ [v,n,f].forEach((a,j)=>{let t=j==2?gl.ELEMENT_ARRAY_BUFFER:gl.ARRAY_BUFFER;gl.bindBuffer(t,gl.createBuffer());gl.bufferData(t,a,gl.STATIC_DRAW);if(j<2){gl.enableVertexAttribArray(j);gl.vertexAttribPointer(j,3,gl.FLOAT,false,0,0)}});
+ let box=[],a=g.accessors[p.attributes.POSITION];for(let x of [a.min[0],a.max[0]])for(let y of [a.min[1],a.max[1]])for(let z of [a.min[2],a.max[2]])box.push([x*1000,-z*1000,y*1000]);
+ return {vao,box,dir:g.nodes[i].extras.explode,mat:p.material===2?5:p.material,count:f.length,id:i};
+});
+
+let link=1,joining=false;let mode=1,view=0,yaw=-.34,pitch=1.03,zoom=1,pan=[0,0],amount=1,playing=false,anim=0;
+function fit(){zoom=1;pan=[0,0]}
+const clamp=t=>Math.max(0,Math.min(1,t));
+function offset(t){
+ if(t<=.31)return [-80+66*t/.31,0];
+ if(t<=.5)return [-14,4*(t-.31)/.19];
+ if(t<=.8)return [-14+14*(t-.5)/.3,4];
+ return [0,4*(1-t)/.2];
+}
+function draw(){
+ let d=Math.min(2,devicePixelRatio),w=Math.floor(canvas.clientWidth*d),h=Math.floor(canvas.clientHeight*d);if(canvas.width!=w||canvas.height!=h){canvas.width=w;canvas.height=h}
+ gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ let s=Math.sin(yaw),c=Math.cos(yaw),a=Math.sin(pitch),b=Math.cos(pitch),R=[c,s,0],U=[-s*a,c*a,b],C=[s*b,-c*b,a];
+ uni('R',R);uni('U',U);uni('C',C);
+ 
+ let [dy,dz]=offset(amount),xs=[],ys=[];
+ let list=objects.filter(o=>mode===8||mode===9&&[19,21,54,55].includes(o.id)||mode===0||mode===1&&(o.id>=18&&o.id<56&&o.id!==22&&o.id!==23)||mode===2&&o.id>=18&&o.id<56||mode===3&&[16,21,23,57].includes(o.id)||mode===4&&o.id===19||mode===6&&o.id>=18&&o.id<56&&o.id!==22&&o.id!==23||mode===5&&[18,24].includes(o.id)||mode===7&&(o.id===18||o.id===19||o.id>=25&&o.id<=27));
+ for(let o of list){
+   o.off=mode===2?o.dir:((mode===0||mode===3)&&(o.id>=18&&o.id<56&&o.id!==22&&o.id!==23)?[0,dy,dz]:[0,0,0]);
+   if(o.id===18||o.id===24)o.off=[o.off[0],o.off[1],o.off[2]+.025];
+   o.z=0;
+   for(let point of o.box){
+      let v=point.map((x,i)=>x+o.off[i]);o.z+=dot(C,v)/8;
+      if(mode!==3){xs.push(dot(R,point));ys.push(dot(U,point));if(mode===2){xs.push(dot(R,v));ys.push(dot(U,v))}}
+   }
+ }
+ if(mode===8||mode===9){let pt=mode===8?[176,-87,19]:[177,-141,16],span=mode===8?106:39;xs=[dot(R,pt)-span,dot(R,pt)+span];ys=[dot(U,pt)-span*.46,dot(U,pt)+span*.46]}
+ if(mode===6){let center=[0,-142.5,9];xs=[dot(R,center)-62,dot(R,center)+62];ys=[dot(U,center)-36,dot(U,center)+36]}
+ if(mode===7){let origin=[161,-113.2,29.0];xs=[dot(R,origin)-21,dot(R,origin)+21];ys=[dot(U,origin)-15,dot(U,origin)+15]}
+ if(mode===3){let origin=[179,-30,20];xs=[dot(R,origin)-43,dot(R,origin)+43];ys=[dot(U,origin)-22,dot(U,origin)+22]}
+ if(mode===0){for(let o of list)if((o.id>=18&&o.id<56&&o.id!==22&&o.id!==23))for(let v of o.box){let u=[v[0],v[1]-80,v[2]];xs.push(dot(R,u));ys.push(dot(U,u))}}
+ if(!list.length)return;
+ let l=Math.min(...xs),r=Math.max(...xs),bot=Math.min(...ys),top=Math.max(...ys);
+ let k=zoom*Math.min(.915*w/(r-l),Math.max(h*.52,h-d*185)/(top-bot));
+ uni('scale',[2*k/w,2*k/h,.001]);uni('center',[(r+l)*.5-pan[0]*d/k,(bot+top)*.5+(pan[1]-7)*d/k,0]);
+ gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ list.sort((a,b)=>(a.mat===1)-(b.mat===1)||a.z-b.z);
+ for(let o of list){gl.bindVertexArray(o.vao);gl.uniform1i(un('red'),mode===3?((o.id===23||o.id===57)?6:o.id===16?3:4):([22,23,52,54,56,57].includes(o.id)?6:o.mat));uni('offset',o.off);
+ if(o.mat===1){gl.depthMask(false);gl.cullFace(gl.FRONT);gl.drawElements(gl.TRIANGLES,o.count,gl.UNSIGNED_INT,0)}
+ gl.cullFace(gl.BACK);gl.drawElements(gl.TRIANGLES,o.count,gl.UNSIGNED_INT,0);gl.depthMask(true)}
+}
+
+function update(){
+ let [dy,dz]=offset(amount);
+ $('arm').setAttribute('transform','translate('+dy+','+(-dz)+')');
+ $('gap').value=amount*1000;
+ let i=amount<.31?0:amount<.5?1:amount<.8?2:amount<.999?3:4;
+ $('phase').textContent=['01　沿桌面靠近','02　抬高 4 mm','03　推入 14 mm','04　落回桌面','已就位　·　底座进入上槽'][i];
+ $('tip').textContent=['侧脚先从上框下方穿过。','接近底座后，再将两侧同时抬起。','保持抬高，让底座顺着横槽滑入。','对准槽底后轻放，让两个支脚落桌。','底座进入上槽，大头在外侧。拆卸时先松开螺丝，再抬起外拉。'][i];
+ [...$('modes').children].forEach((el,k)=>el.classList.toggle('active',k===mode));
+ [...$('views').children].forEach((el,k)=>el.classList.toggle('active',k===view));
+ $('hint').textContent=['R4 外壳　/　双侧挂接','两翼各 45 孔＋装配孔　/　螺丝头下沉 0.4 mm','6 件板件　/　含 2 组侧锁五金','右端外翼与挂钩　/　隐藏上框及邻件','一体底板　/　4 mm 铝合金','左右镜像　/　8 mm 透红亚克力','中央支脚　/　双榫、M3×12 和螺母','Ø8 × 2.6 平底沉孔　/　M3 × 14，头高 1.7 mm','右侧　/　手托与键盘的两组滚花手拧螺丝','右侧单锁　/　隐藏托面，可转到底部查看六角螺母'][mode];
+ $('demo').textContent=playing?'暂停演示':'播放安装过程';
+ draw()
+}
+const angles=[['立体',-.48,.74],['俯视',0,Math.PI/2],['侧视',Math.PI/2,0],['底视',0,-Math.PI/2]];
+function setView(i){view=i;[,yaw,pitch]=angles[i];if(i===0&&mode>=8){yaw=mode===8?1.09:.88;pitch=mode===8?.23:.38}if(i===0&&mode===1){yaw=-.34;pitch=1.03}if(i===0&&mode===7){yaw=-.35;pitch=.88}if(i===0&&mode===6){yaw=.94;pitch=-.55}if(i===0&&mode===2){yaw=-.36;pitch=.43}fit();update()}
+function stop(){joining=false;playing=false;cancelAnimationFrame(anim)}
+function select(k){stop();mode=k;amount=1;setView(mode>=8?0:mode===3?2:mode===6?0:mode===7?0:mode>=4?1:0)}
+function btn(parent,label,fn){let e=document.createElement('button');e.textContent=label;e.onclick=fn;$(parent).appendChild(e)}
+angles.forEach(([label],i)=>btn('views',label,()=>setView(i)));
+['组合','手托','爆炸','挂钩特写','底板','托面','支撑','沉孔','侧面','手拧螺丝'].forEach((label,i)=>btn('modes',label,()=>select(i)));
+$('reset').onclick=()=>{link=1;select(1)};
+$('gap').oninput=e=>{stop();const val=+e.target.value/1000;if(mode!==0&&mode!==3)select(0);amount=val;update()};
+$('demo').onclick=()=>{
+ if(playing){stop();update();return}
+ if(mode!==0&&mode!==3)select(0);
+ if(amount>=.999)amount=0;
+ playing=true;let start=performance.now()-amount*7200;
+ function step(now){if(!playing)return;amount=clamp((now-start)/7200);if(amount>=1)playing=false;update();if(playing)anim=requestAnimationFrame(step)}
+ anim=requestAnimationFrame(step);
+};
+let drag=null;canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY,e.shiftKey];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(!drag)return;let dx=e.clientX-drag[0],dy=e.clientY-drag[1];drag[0]=e.clientX;drag[1]=e.clientY;
+ if(drag[2]){pan[0]+=dx;pan[1]+=dy}else{yaw-=dx*.009;pitch=Math.max(-1.571,Math.min(1.571,pitch+dy*.008));view=-1}update()};
+canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+function scale(v){zoom=Math.max(.2,Math.min(16,zoom*v));draw()}
+canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.0015))};$('plus').onclick=()=>scale(1.3);$('reduce').onclick=()=>scale(1/1.3);
+new ResizeObserver(draw).observe(canvas);select(8);
+</script></html>

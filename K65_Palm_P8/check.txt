@@ -1,0 +1,12 @@
+front clearance A_Right 11 177.23376479135146
+front clearance A_Right 12 1.639002397985783
+front clearance A_Left 11 1.6390023979857784
+front clearance A_Left 12 177.2337647913515
+underlip at rest >= 5.654491141494364
+elevated swept plane lower bound 0.4182338112003755
+drop minimum slot clearance 0.2999999944787908
+slide minimum slot clearance 0.29999999447878245
+straight pull blocked; flange overlap 2.2
+-1 shoulder clearance .30, adjacent head Y gap >= 3.802827196200001
+1 shoulder clearance .30, adjacent head Y gap >= 3.802827196200001
+M3 panel shank paths verified

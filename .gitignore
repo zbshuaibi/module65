@@ -1,0 +1,19 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+*.log
+log
+.env
+.env.*
+/*.zip
+/.module65/
+# Keep studio source code, skip local render outputs and binaries.
+/.studio/*
+!/.studio/*.py
+!/.studio/*.cpp
+!/.studio/*.cjs
+!/.studio/*.js
+!/.studio/*.sh
+!/.studio/*.html
+!/.studio/*.txt
+/连接 GitHub.command

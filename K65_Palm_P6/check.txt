@@ -1,0 +1,10 @@
+front clearance A_Right 11 177.23376479135146
+front clearance A_Right 12 1.639002397985783
+front clearance A_Left 11 1.6390023979857784
+front clearance A_Left 12 177.2337647913515
+underlip at rest >= 0.481329625888133
+elevated swept plane lower bound 0.3363810502733805
+drop minimum slot clearance 0.3299999952651378
+slide minimum slot clearance 0.3299999952651368
+straight pull blocked; seated engagement across X 3.25
+M2.5 end and M3 panel shank paths verified

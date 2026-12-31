@@ -1,0 +1,4 @@
+s=open('../K65_P13/ui.py').read().replace('P13','P14').replace('双档摇臂手托','双侧夹持手托').replace('-3.5-4/Math.cos(tilt)+47.5','-4.5-4/Math.cos(tilt)+41').replace('10.65,6.1','11.65,5.1').replace('6.1,10.65','5.1,11.65').replace('zz=-4.4-2*gear','zz=-4.4-gear').replace('tz=-gear*2','tz=-gear').replace("if(n==='CRocker')","if(['CRocker','CSpacer','CContact','CRoller'].includes(n))").replace("n==='CRocker'||n==='CBand'","n==='CRocker'||n==='CBand'").replace("n==='CBody'||n==='CSeal'","n==='CRoller'||n==='CBody'||n==='CSeal'")
+s=s.replace('mode===8?[0,-141,11]', 'mode===9?[0,-141,11]:mode===8?[0,-141,11]').replace('if(mode===8&&','if(mode>=8&&').replace('[.36,.68]','[0,.65]').replace('[-.16,-1.22]','[0,-1.4207]').replace('[3.29,-1.03],[3.22,-.38]','[Math.PI,-1.4207],[Math.PI,-.89],[Math.PI,1.4207]').replace('i===8?3.58','i>=8?3.48').replace("底部特写','摇臂'","底部特写','双摇臂','夹持俯视'").replace('预压 0.50 mm','预压 0.50 mm')
+open('ui.py','w').write(s)
+exec(compile(s,'ui.py','exec'))

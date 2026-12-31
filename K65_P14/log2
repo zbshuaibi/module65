@@ -1,0 +1,14 @@
+edge 7.257015682528283
+min length 30.133863148606807 gap 3.5 rail 1.2499999999999716
+motion 0 1.1102230246251565e-16 31.5 pin gap 0.9499999999999993
+motion 0 1.1102230246251565e-16 31.5 pin gap 1.9499999999999993
+ground 1.4234930835089035 deck overlap 0.0 frame 0.0
+motion 0.5 -0.05820554609645362 31.251736693004116 pin gap 0.7098580115424369
+motion 0.5 -0.05820554609645362 31.182664835460894 pin gap 2.0572006631788717
+ground 1.3174977437383237 deck overlap 0.0 frame 0.0
+motion 1 -0.11530554463120168 31.024200984760984 pin gap 0.4605817440199651
+motion 1 -0.11530554463120168 30.86605942296615 pin gap 2.1442426785840176
+ground 1.2314343955872946 deck overlap 0.0 frame 0.0
+/Users/Apple/Library/Python/3.9/lib/python/site-packages/cadquery/utils.py:39: FutureWarning: save will be removed in the next release.
+  warn(f"{f.__name__} will be removed in the next release.", FutureWarning)
+STEP True

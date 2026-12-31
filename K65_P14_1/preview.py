@@ -1,0 +1,8 @@
+s=open('../K65_P14/ui.py').read().replace('P14','P14.1').replace('P14.1.html','P14_1.html').replace('-4.5-4/Math.cos(tilt)+41','-14.5+6/Math.cos(tilt)+42').replace('13.6','12.4').replace('11.65,5.1','11.65,3.9').replace('5.1,11.65','3.9,11.65').replace('zz=-4.4-gear','zz=-5.6-gear')
+s=s.replace("if(o.name==='Deck'||","if(o.name.startsWith('Deck')||").replace("!['CBracket','CPivot'].includes(n)","!['CBracket','CPivot','CPivotNut'].includes(n)").replace("if(['CRocker','CSpacer','CContact','CRoller'].includes(n))","if(['CRocker','CSpacer','CContact','CContactNut','CRoller'].includes(n))").replace("n==='CFoot'?0","n.startsWith('CFoot')?0").replace("if(['CEnd','CRam','CRearEye'].includes(n))","if(n.startsWith('CEnd')||['CRam','CRearEye'].includes(n))")
+s=s.replace("o.name==='Bridge'?3","o.name.startsWith('DeckFix')?3:o.name==='Bridge'?3").replace("if(mode>=8&&","if((mode===8||mode===9)&&").replace("let center=mode===9","let center=mode===10?[158,-112,20]:mode===9").replace("[Math.PI,1.4207]","[Math.PI,1.4207],[2.36,-.52]").replace('zoom=i>=8','zoom=i===10?3.6:i>=8').replace("'夹持俯视']","'夹持俯视','耳板特写']").replace('view(8);request','view(0);request')
+s=s.replace("if((mode===1","if(mode===10&&o.name!=='Deck'&&!o.name.startsWith('Deck')&&!o.name.startsWith('R'))continue; if((mode===1")
+s=s.replace("沿板厚方向装入圆头连接桥，再装四片压条，最后锁紧螺丝。拖动滑块查看各阶段。","托面四角采用正面沉头螺丝。")
+s=s.replace("if(mode===10&&o.name!=='Deck'&&!o.name.startsWith('Deck')&&!o.name.startsWith('R'))continue;", "if(mode===10&&!(o.name==='Deck'||o.name.endsWith('3')&&o.name.startsWith('Deck')||o.name.startsWith('RRearPin')))continue;").replace("[2.36,-.52]","[1.16,-.51]").replace("i===10?3.6","i===10?5.2").replace("耳板特写","耳板剖视").replace("耳板剖视","耳板局部")
+open('ui.py' ,'w').write(s)
+exec(compile(s,'ui.py','exec'))

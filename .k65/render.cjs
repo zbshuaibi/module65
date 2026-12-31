@@ -1,0 +1,5 @@
+const {chromium}=require(process.env.HOME+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+(async()=>{let b=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});try{let p=await b.newPage({viewport:{width:1440,height:580},deviceScaleFactor:1.5});for (let v of ['14_11','14_10','14_9','14']) {
+await p.goto('file://'+process.cwd()+'/K65_P'+v+'/P'+v+'.html');await p.addStyleTag({content:'header,article{display:none}canvas{height:100vh;background:transparent;filter:drop-shadow(1px 22px 13px #31222632) drop-shadow(1px 4px 4px #34121b23)}body{background:radial-gradient(ellipse at 48% 38%,#fff,#e8e8e7)}'});
+for(let params of [[4,.20,-.75,1.05,'Hero'],[4,.22,.66,1.06,'Deck'],[4,-.21,.62,1.085,'Top'],[4,-.11,.88,1.08,'Set'],[4,0,-1.57,.94,'Back']]){await p.evaluate(([i,y,t,k])=>{view(i);yaw=y;pitch=t;zoom=k;draw()},params);await p.waitForTimeout(220);await p.screenshot({path:'.k65/previews/P'+v+'-'+params[4]+'.jpg',quality:94})}
+}}finally{await b.close()}})()
