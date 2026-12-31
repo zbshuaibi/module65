@@ -17,3 +17,5 @@ log
 !/.studio/*.html
 !/.studio/*.txt
 /连接 GitHub.command
+/dist/
+*.[zZ][iI][pP]

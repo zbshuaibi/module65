@@ -29,11 +29,10 @@ for folder in sorted(Path('.').glob('K65_*'),key=natural,reverse=True):
   if 9<=idx<len(main) and n==14:note=notes[20-idx]
  elif g==1:title='概念对比' if not n else '六角螺母试配' if 'Hex' in k else titles[n-1] if n<=10 else num
  else:title={'R2':'外壳装配','R3':'外壳修订','R4':'外壳配合基准'}.get(k,k)
- paths=[p for p in folder.rglob('*') if p.is_file() and p.suffix.lower() in '.dxf .step .stp .zip .html .txt .csv .glb .md .png .jpg .jpeg .webp .stl .pdf'.split() and not p.name.startswith(('.','log','verify','check','center','frame')) and 'Factory 2/' not in str(p)]
+ paths=[p for p in folder.rglob('*') if p.is_file() and p.suffix.lower() in '.dxf .step .stp .html .txt .csv .glb .md .png .jpg .jpeg .webp .stl .pdf'.split() and not p.name.startswith(('.','log','verify','check','center','frame')) and 'Factory 2/' not in str(p)]
  if k in ['Palm_P3','Palm_P4']:paths+=list(Path(str(folder)+'_Cut').glob('*.*'))
- if k=='P14':paths+=[Path('P14_Review/P14-checklist.md'),Path('P14_Review/P14-section.png'),Path('P14_Freeze/P14-clearance.png'),Path('P14-Frozen.zip'),Path('P14-review.zip')]
- paths+=[Path(s+'.zip') for s in [folder.name,k,k+'_Test',k+'-Preview',k+'-PNG',k+'-Centered',folder.name+'_Cut','K65_Palm_P1' if k=='Palm' else ''] if Path(s+'.zip').is_file()]
- paths=sorted(set(p for p in paths if p.is_file()),key=lambda p:(len(p.parts),str(p)))
+ if k=='P14':paths+=[Path('P14_Review/P14-checklist.md'),Path('P14_Review/P14-section.png'),Path('P14_Freeze/P14-clearance.png')]
+ paths=sorted(set(p for p in paths if p.is_file() and p.suffix.lower()!=".zip"),key=lambda p:(len(p.parts),str(p)))
  imgs=[p for p in paths if p.suffix.lower() in ('.png','.jpg','.jpeg','.webp')]
  rank='Hero Preview Palm Assembly View_0 SymUnder Together Overhead Mounted Under Side Exploded Joint Inside Pair Angle Frame'.split()
  imgs.sort(key=lambda p:rank.index(p.stem) if p.stem in rank else 100)
@@ -42,7 +41,7 @@ for folder in sorted(Path('.').glob('K65_*'),key=natural,reverse=True):
  for p in paths:
   if p in imgs:continue
   a=p.suffix.lower()
-  t='试切' if 'Test' in str(p) else '压缩包' if a=='.zip' else '图纸' if a=='.dxf' else '模型' if a in ['.step','.glb','.stl','.stp','.html'] else '资料'
+  t='试切' if 'Test' in str(p) else '图纸' if a=='.dxf' else '模型' if a in ['.step','.glb','.stl','.stp','.html'] else '资料'
   files.append(dict(path=str(p),size=p.stat().st_size,type=t,sig=signature(p) if a=='.dxf' and p.parent.name=='DXF' else None))
  viewer=next((str(folder/(i+'.html')) for i in [k,'K65','Palm','Studio','render','Guide'] if (folder/(i+'.html')).exists()),'')
  out.append(dict(id=k,group=g,num=num,title=title,note=note,files=files,imgs=list(map(str,imgs)),viewer=viewer))
