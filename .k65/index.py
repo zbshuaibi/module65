@@ -42,7 +42,8 @@ for folder in sorted(Path('.').glob('K65_*'),key=natural,reverse=True):
   if p.suffix.lower()=='.dxf' and p.parent.name=='DXF':
    sig=signature(p)
    if sig:drawings[p.name.split('_')[0]]=sig
- out.append(dict(id=k,group=g,num=num,title=title,note=note,drawings=drawings,imgs=list(map(str,imgs))))
+ viewer=next((str(folder/(i+'.html')) for i in [k,'K65','Palm','Studio','render','Guide'] if (folder/(i+'.html')).is_file()),'')
+ out.append(dict(viewer=viewer,id=k,group=g,num=num,title=title,note=note,drawings=drawings,imgs=list(map(str,imgs))))
 out.sort(key=lambda v:(v['group'],-int(re.search(r'\d+',v['num'])[0]) if v['num']!='Study' else 0))
 print(len(out),[(o['id'],len(o['imgs'])) for o in out])
 Path('index.html').write_text(Path('.k65/page.html').read_text().replace('/*CATALOG*/',json.dumps(out,ensure_ascii=False).replace('<','\\u003c')))
